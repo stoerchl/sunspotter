@@ -17,7 +17,7 @@ const FAVOURITES_KEY = "sunspotter.favourites";
 const favourites = new Set(JSON.parse(localStorage.getItem(FAVOURITES_KEY) || "[]"));
 const CLOUDY = new Set(["overcast", "fog"]);
 const CLEAR = new Set(["sunny", "partly cloudy"]);
-const STALE_DATA_MS = 60 * 60 * 1000;
+const STALE_DATA_MS = 3 * 60 * 60 * 1000;
 
 function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (c) => ({

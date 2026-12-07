@@ -5,7 +5,7 @@ Shows which Swiss webcams currently see sun, cloud, fog, rain, or snow.
 ## How it works
 
 - `collector/collect.py` fetches all active Swiss cameras from the Windy Webcams API (one query per canton, since the API caps offsets at 1000), downloads each camera's current preview image, classifies the sky with zero-shot CLIP, and writes `site/data/status.json` and `site/thumbs/*.jpg`.
-- Cameras are marked as night when the sun is below the horizon, and as stale when the image is older than 60 minutes. Each camera's altitude comes from the swisstopo height API.
+- Cameras are marked as night when the sun is below the horizon, and as stale when the image is older than 3 hours. Each camera's altitude comes from the swisstopo height API.
 - `site/` is a static Leaflet page: a marker per camera, a popup with the thumbnail, and a "Nearest sun" search that geocodes an address via the swisstopo API. It also estimates the fog ceiling from nearby cameras (sunny/partly cloudy above, fog/overcast below), saves favourites in localStorage, and shows a banner when the data is more than 1 hour old.
 - `.github/workflows/collect-and-deploy.yml` runs the collector every 15 minutes and deploys `site/` to GitHub Pages.
 

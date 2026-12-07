@@ -18,7 +18,7 @@ API = "https://api.windy.com/webcams/api/v3/webcams"
 HEIGHT_API = "https://api3.geo.admin.ch/rest/services/height"
 PAGE_SIZE = 50
 MAX_OFFSET = 1000
-STALE_AFTER = dt.timedelta(minutes=60)
+STALE_AFTER = dt.timedelta(hours=3)
 MODEL, PRETRAINED = "ViT-B-32", "openai"
 WGS84_TO_LV95 = Transformer.from_crs("EPSG:4326", "EPSG:2056")
 
