@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SunSpotter: where is the sun in Switzerland?</title>
+  <meta name="description" content="Live Swiss webcams classified by sky conditions. See where the sun is shining right now.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>🔭 SunSpotter</h1>
+    <form id="search-form">
+      <input id="address" type="text" placeholder="Address in Switzerland" autocomplete="off">
+      <button type="submit">Nearest sun</button>
+    </form>
+    <button id="fav-filter" type="button">★ Favourites only</button>
+    <p id="status">Loading cameras…</p>
+  </header>
+  <div id="stale-banner" hidden>Camera data is more than 1 hour old. Cameras may not show current conditions.</div>
+  <div id="map"></div>
+  <footer>
+    Webcam images © their owners via <a href="https://www.windy.com/">Windy</a>. Map © <a href="https://www.swisstopo.admin.ch/">swisstopo</a>.
+    Classification is automatic and may be wrong. Updated every 15 minutes.
+  </footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
