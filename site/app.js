@@ -4,6 +4,16 @@ L.tileLayer(
   { attribution: "© swisstopo", maxZoom: 18 }
 ).addTo(map);
 
+map.on("popupopen", (e) => {
+  setTimeout(() => {
+    const popup = e.popup.getElement();
+    if (!popup) return;
+    const popupTop = popup.getBoundingClientRect().top;
+    const mapTop = map.getContainer().getBoundingClientRect().top;
+    if (popupTop < mapTop + 8) map.panBy([0, popupTop - mapTop - 8]);
+  }, 400);
+});
+
 const cluster = L.markerClusterGroup({ showCoverageOnHover: false });
 map.addLayer(cluster);
 
@@ -81,7 +91,10 @@ function renderCameras(data) {
   for (const group of groupByLocation(cameras)) {
     const lat = group.reduce((sum, c) => sum + c.lat, 0) / group.length;
     const lon = group.reduce((sum, c) => sum + c.lon, 0) / group.length;
-    const marker = L.marker([lat, lon], { icon: iconFor(group) }).bindPopup(popupHtml(group));
+    const marker = L.marker([lat, lon], { icon: iconFor(group) }).bindPopup(popupHtml(group), {
+      autoPanPaddingTopLeft: [16, 110],
+      autoPanPaddingBottomRight: [16, 16],
+    });
     for (const cam of group) markersByCamId.set(cam.id, marker);
     entries.push({ marker, group });
   }
