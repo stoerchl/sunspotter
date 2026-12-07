@@ -3,4 +3,3 @@ pillow
 astral
 pyproj
 open_clip_torch
-torch
