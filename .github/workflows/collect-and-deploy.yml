@@ -17,7 +17,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  window:
+    runs-on: ubuntu-latest
+    outputs:
+      open: ${{ steps.check.outputs.open }}
+    steps:
+      - id: check
+        run: |
+          hour=$(TZ=Europe/Zurich date +%-H)
+          if [ "${{ github.event_name }}" = "push" ] || { [ "$hour" -ge 6 ] && [ "$hour" -le 20 ]; }; then
+            echo "open=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "open=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: window
+    if: needs.window.outputs.open == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
