@@ -23,6 +23,12 @@ const entries = [];
 let cameras = [];
 let addressMarker = null;
 let favouritesOnly = false;
+let listMode = false;
+let searchOrigin = null;
+let userLocation = null;
+let defaultStatus = "";
+const listEl = document.getElementById("list-view");
+const mapEl = document.getElementById("map");
 const FAVOURITES_KEY = "sunspotter.favourites";
 const favourites = new Set(JSON.parse(localStorage.getItem(FAVOURITES_KEY) || "[]"));
 const CLOUDY = new Set(["overcast", "fog"]);
@@ -103,7 +109,8 @@ function renderCameras(data) {
   const sunny = cameras.filter((c) => c.sun && !c.stale).length;
   const generated = new Date(data.generated_at);
   const updated = generated.toLocaleString("en-GB", { timeZone: "Europe/Zurich" });
-  statusEl.textContent = `${cameras.length} cameras, ${sunny} showing sun. Updated ${updated}.`;
+  defaultStatus = `${cameras.length} cameras, ${sunny} showing sun. Updated ${updated}.`;
+  statusEl.textContent = defaultStatus;
   if (Date.now() - generated.getTime() > STALE_DATA_MS) {
     document.getElementById("stale-banner").hidden = false;
   }
@@ -161,6 +168,8 @@ async function findNearestSun(event) {
     return;
   }
   const { lat, lon } = hit.attrs;
+  searchOrigin = { lat, lon, label: query };
+  if (listMode) await setListMode(false);
 
   if (addressMarker) map.removeLayer(addressMarker);
   addressMarker = L.marker([lat, lon], {
@@ -195,6 +204,82 @@ document.getElementById("fav-filter").addEventListener("click", (event) => {
   favouritesOnly = !favouritesOnly;
   event.currentTarget.classList.toggle("active", favouritesOnly);
   applyFilter();
+});
+
+function distanceLabel(km) {
+  return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
+}
+
+function locate() {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude, label: "your location" }),
+      () => resolve(null),
+      { timeout: 8000, maximumAge: 600000 }
+    );
+  });
+}
+
+async function listOrigin() {
+  if (searchOrigin) return searchOrigin;
+  if (!userLocation) userLocation = await locate();
+  if (userLocation) return userLocation;
+  const center = map.getCenter();
+  return { lat: center.lat, lon: center.lng, label: "map centre" };
+}
+
+function renderSunnyList(origin) {
+  const sunny = origin
+    ? cameras
+      .filter((c) => c.sun && !c.stale)
+      .map((cam) => ({ cam, km: distanceKm(origin.lat, origin.lon, cam.lat, cam.lon) }))
+      .sort((a, b) => a.km - b.km)
+      .slice(0, 50)
+    : [];
+
+  listEl.innerHTML = sunny.length
+    ? `<ul>${sunny.map(({ cam, km }) => `
+        <li><button type="button" class="sunny-item" data-id="${escapeHtml(cam.id)}">
+          <span class="icon">${escapeHtml(cam.icon)}</span>
+          <span><strong>${escapeHtml(cam.name)}</strong><br>
+          <small>${escapeHtml(distanceLabel(km))} from ${escapeHtml(origin.label)}</small></span>
+        </button></li>`).join("")}</ul>`
+    : `<p class="empty">No camera shows sun right now.</p>`;
+  statusEl.textContent = sunny.length
+    ? `${sunny.length} sunny cameras (nearest 50), sorted by distance from ${origin.label}.`
+    : "No camera shows sun right now.";
+}
+
+async function setListMode(on) {
+  listMode = on;
+  document.getElementById("sunny-view").classList.toggle("active", on);
+  listEl.hidden = !on;
+  mapEl.hidden = on;
+  if (on) {
+    const hasSunny = cameras.some((c) => c.sun && !c.stale);
+    renderSunnyList(hasSunny ? await listOrigin() : null);
+  } else {
+    statusEl.textContent = defaultStatus;
+    map.invalidateSize();
+  }
+}
+
+document.getElementById("sunny-view").addEventListener("click", () => setListMode(!listMode));
+
+listEl.addEventListener("click", (event) => {
+  const item = event.target.closest(".sunny-item");
+  if (!item) return;
+  const cam = cameras.find((c) => c.id === item.dataset.id);
+  if (favouritesOnly) {
+    favouritesOnly = false;
+    document.getElementById("fav-filter").classList.remove("active");
+    applyFilter();
+  }
+  setListMode(false);
+  const marker = markersByCamId.get(cam.id);
+  map.setView([cam.lat, cam.lon], 14);
+  cluster.zoomToShowLayer(marker, () => marker.openPopup());
 });
 
 document.addEventListener("click", (event) => {

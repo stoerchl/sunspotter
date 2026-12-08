@@ -17,11 +17,15 @@
       <input id="address" type="text" placeholder="Address in Switzerland" autocomplete="off">
       <button type="submit">Nearest sun</button>
     </form>
-    <button id="fav-filter" type="button">★ Favourites only</button>
+    <div id="toggles">
+      <button id="fav-filter" type="button">★ Favourites only</button>
+      <button id="sunny-view" type="button">☀ Sunny now</button>
+    </div>
     <p id="status">Loading cameras…</p>
   </header>
   <div id="stale-banner" hidden>Camera data is more than 3 hours old. Cameras may not show current conditions.</div>
   <div id="map"></div>
+  <div id="list-view" hidden></div>
   <footer>
     Webcam images © their owners via <a href="https://www.windy.com/">Windy</a>. Map © <a href="https://www.swisstopo.admin.ch/">swisstopo</a>.
     Classification is automatic and may be wrong. Updated hourly.
