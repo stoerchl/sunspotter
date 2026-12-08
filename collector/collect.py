@@ -35,6 +35,7 @@ LABELS = {
 }
 NIGHT = ("night", "🌙", False)
 UNKNOWN = ("unknown", "❔", False)
+UNSURE_BELOW = 0.6
 
 
 CANTONS = [
@@ -167,7 +168,10 @@ def build_record(cam, classifier, now, altitude):
         confidence = 1.0
     else:
         label, confidence = classifier(img)
-        _, icon, sun = LABELS[label]
+        if confidence < UNSURE_BELOW:
+            label, icon, sun = "unsure", UNKNOWN[1], False
+        else:
+            _, icon, sun = LABELS[label]
 
     record.update(label=label, icon=icon, sun=sun, confidence=round(confidence, 2))
     return record
