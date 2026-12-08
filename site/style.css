@@ -3,6 +3,8 @@ html, body { height: 100%; }
 body { margin: 0; font-family: system-ui, sans-serif; display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 header { padding: 0.5rem 0.75rem; background: #fbe9e7; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 header h1 { font-size: 1.2rem; margin: 0; color: #b71c1c; }
+header h1 a { color: inherit; text-decoration: none; display: flex; align-items: center; gap: 0.4rem; }
+header .logo { width: 32px; height: 32px; }
 #search-form { display: flex; gap: 0.4rem; flex: 1 1 100%; }
 #address { flex: 1; min-width: 0; padding: 0.6rem 0.7rem; font-size: 16px; border: 1px solid #bcaaa4; border-radius: 6px; }
 #search-form button { padding: 0.6rem 0.9rem; border: 0; border-radius: 6px; background: #d84315; color: #fff; font-size: 15px; cursor: pointer; }

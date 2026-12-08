@@ -1,4 +1,5 @@
-const map = L.map("map").setView([46.8, 8.2], 9);
+const isPhone = window.matchMedia("(max-width: 600px)").matches;
+const map = L.map("map").setView([46.8, 8.2], isPhone ? 8 : 9);
 L.tileLayer(
   "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg",
   { attribution: "© swisstopo", maxZoom: 18 }
